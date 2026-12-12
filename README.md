@@ -8,6 +8,8 @@ DeskGuard 使用固定机位视频研究桌面物品遗留检测。已完成[正
 
 ## P1 模型试跑
 
+团队成员首次克隆后，按协作指南创建本地环境、安装依赖、获取权重并运行测试。下文涉及 `pytorch_image_view` 和 `models/_p1_deps` 的命令适用于原实验机。新环境直接在已激活的环境中执行对应 Python 脚本。[团队开发与安装说明](CONTRIBUTING.md)
+
 1. 在可运行的 PyTorch 环境中安装 `ultralytics`、`opencv-python` 和 `lap>=0.5.12`。本次使用 Python 3.10、PyTorch 2.5.1+cu121、Ultralytics 8.4.215、OpenCV 5.1.0 和 lap 0.5.14。
 2. 将 `yolo11s.pt`、`yoloe-11s-seg.pt` 和 `mobileclip_blt.ts` 放到 `models/`，并为 YOLOE 安装 Ultralytics 的 CLIP tokenizer。可使用官方的 [YOLO11s 权重](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11s.pt)、[YOLOE-11s 权重](https://github.com/ultralytics/assets/releases/download/v8.4.0/yoloe-11s-seg.pt)、[MobileCLIP 编码器](https://github.com/ultralytics/assets/releases/download/v8.4.0/mobileclip_blt.ts) 和 [CLIP 软件包](https://github.com/ultralytics/CLIP)。本次把额外依赖放在 `models/_p1_deps`，复用同一台机器的环境时，在 PowerShell 中先执行 `$env:PYTHONPATH = (Resolve-Path 'models/_p1_deps').Path`。
 3. 从仓库根目录运行以下命令。脚本默认使用可用的 CUDA 设备，也可传 `--device cpu`。

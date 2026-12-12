@@ -1,0 +1,9 @@
+# Direct runtime dependencies for the Windows / Python 3.10 reference setup.
+# Install the CPU or CUDA PyTorch wheels first. See CONTRIBUTING.md.
+torch==2.5.1
+torchvision==0.20.1
+ultralytics==8.4.215
+opencv-python==5.1.0.95
+numpy==2.2.5
+PyYAML==6.0.3
+lap==0.5.14

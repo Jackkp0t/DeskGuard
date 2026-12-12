@@ -1,0 +1,3 @@
+-r requirements.txt
+# Hash of the tokenizer archive installed for the P5 run.
+clip @ https://codeload.github.com/ultralytics/CLIP/zip/refs/heads/main#sha256=23eba4598a4af7aead8e473591c43a1b04022fb2e5a7af13442cf3b23d8a7a2f

@@ -4,3 +4,10 @@ dataset/
 /models/
 /outputs/
 __pycache__/
+/.venv/
+/.pytest_cache/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+/mobileclip_blt.ts
