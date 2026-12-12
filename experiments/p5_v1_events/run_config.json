@@ -1,0 +1,235 @@
+{
+  "freeze": {
+    "model": "yoloe",
+    "person": "yolo11s",
+    "track_off_table": true,
+    "crop": false,
+    "batch": 8,
+    "stride": 1,
+    "protocol": "p5_v1",
+    "files": {
+      "dataset\\annotations\\events.csv": "5d9e85afdaab60685e3835c61f49a32f217160f5043c45c584f8dc24fdb5b82c",
+      "dataset\\annotations\\object_refs.csv": "42aa1a279506dc7158457b98a4e88675430c49e5aa583b0d3130d950c1314be0",
+      "dataset\\annotations\\p5_v1\\events.csv": "f5ef130259f45a4b4ed5ed69302958e6dd7a79ff4c0928286afe83343b912ac2",
+      "dataset\\annotations\\p5_v1\\object_refs.csv": "f3545cb809c775b67e9a24b4bce88e9e7c045a0a44d452433d4db8afcfb20f48",
+      "dataset\\annotations\\p5_v1\\reviewed_frames.csv": "6831174d005586bc66b47231fdf4255581e490c89c626d984b3ad985bd672e6b",
+      "configs\\event_cameras.yaml": "3cea36f6277a7c39b0295dd0a3c4bf1bd04912140178e2c6654856d095e97e01",
+      "configs\\p5.yaml": "d33e347835ea892a6d4ed239894e694c8b2dfdbfa71e2fd0b94cd2ba930bee5c"
+    },
+    "videos": {
+      "S01_1": "ee9cb2d3f7213c18f724c984770286ca23d61b0163f627a0c5317faf7d551454",
+      "S01_2": "f2c20d028cfb088bd460434c70b6f99ffe2fc2c1646e23752d51ff3b14839dce",
+      "S01_3": "36c85191ab0e2a8cff6464cf000066235ee6fc30951bc8ed285cb15b5c22cb44",
+      "S02_1": "3a2bc2972e0fe57ef94c7a1797423284d75c75f7fab714ddebd9c6c37ebcd67f",
+      "S02_2": "d59281a5a2010c12dfb8d4759972c5ed5f7419b33b1fc18b2b4e477e4f7cd4af",
+      "S02_3": "6d86203d42c753bf6f739c0411e3617d7311fc406e33d7a217978d26dcacc68d",
+      "S03_1": "7b2dcb1efee8eaa9c771365b4cf1f5e8129a05d8e1e662f42b97fc2742f4f0b8",
+      "S03_2": "daf80d5c5c247f2873831e4ef5da15d40bf1bc7464a1e95650294d49cacc5a3b",
+      "S03_3": "c0a1c71a120704cc9b5b91610f39f8dd0f17bdf673afb8be0aa2df1eb9584360",
+      "S04_1": "92723a55406ba8e86447c3c13ad891c5da7570f2008580061ad76f2d1a839c18",
+      "S04_2": "a2c7a843f1edada083f153539b623b65cacd5eb9dde3ff3e220a18014a3f64b4",
+      "S04_3": "755cfba972392aa56c016a5c03f84f7b7736584ba9d653581d1c7696d67c4163",
+      "S05_1": "8e2c213b0c035314c8f9778e6fd6bde7e8792a90de639d44d8043b77aef73d86",
+      "S05_2": "91cb4e1f7c8022d6363a3ad2e37d63a4f233715cb2e4f63835cb5fc5d0803b6b",
+      "S05_3": "de1b11cdc61881ab6ad79c0bbb68af15f0a7bcc4aee97202ae64dba97897aba1",
+      "S06_1": "24824b0a7c5734dc534b1caa809f3b8e5fb764027358d961a54f9611132999c4",
+      "S06_2": "5d0546583efa8448993d65c91d7820ab788f8f4b6e86dd550fadae7b70f2765a",
+      "S06_3": "8ea4f357cfaba8cb568981975636b83b318ed2bcd0b3d186960763b245288c23",
+      "S07_1": "f7f9bd1f519d3a26d48ef85b12145ba69a8073ec629d51d0d466182b965a8f7e",
+      "S07_2": "421bdacce0231a635ed9cdbd9c21a3d8b0f53b58f38be19e619f00735271c473",
+      "S07_3": "f7f9bd1f519d3a26d48ef85b12145ba69a8073ec629d51d0d466182b965a8f7e",
+      "S08_1": "5dab6c8bf52cc3dd985ea3cca06a0fdb93d4931a453ab9fedfbd26275a1f9da8",
+      "S08_2": "3392a36d087501029845e346b48de614a0bb750ab613e3fc34544dd910ffff71",
+      "S08_3": "c179c0a20b2f9d2cdcebbae61d80c58698d9e1b851bba6bb450529cbf9b39695"
+    }
+  },
+  "python": "3.10.19",
+  "numpy_runtime": "2.2.5",
+  "package_versions": {
+    "torch": "2.5.1+cu121",
+    "ultralytics": "8.4.215",
+    "lap": "0.5.14",
+    "numpy": "2.1.2",
+    "clip": "1.0",
+    "opencv": "5.1.0"
+  },
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "evaluator_sha256": "6ca9944b56a4b0bd827fd8c9fe7ecbc46f1d37ab825823a03b652e4a0df30733",
+  "manifest_sha256": "4ccea172a6d614895d507ad8f1d3ec85f3fa45577db0f2e0b77e61821690657a",
+  "camera_profiles": {
+    "groups": {
+      "S01": "wide_a",
+      "S02": "wide_a",
+      "S03": "wide_a",
+      "S04": "wide_a",
+      "S05": "wide_a",
+      "S06": "wide_b",
+      "S07": "wide_b",
+      "S08": "wide_b"
+    },
+    "cameras": {
+      "wide_a": {
+        "reference": [
+          "S01_1",
+          0
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "table": [
+          [
+            0,
+            645
+          ],
+          [
+            90,
+            598
+          ],
+          [
+            1370,
+            573
+          ],
+          [
+            1467,
+            645
+          ],
+          [
+            0,
+            686
+          ]
+        ],
+        "activity": [
+          [
+            192,
+            230
+          ],
+          [
+            1100,
+            185
+          ],
+          [
+            1475,
+            230
+          ],
+          [
+            1520,
+            560
+          ],
+          [
+            1470,
+            720
+          ],
+          [
+            192,
+            740
+          ]
+        ],
+        "reflections": [
+          [
+            [
+              1560,
+              0
+            ],
+            [
+              1919,
+              0
+            ],
+            [
+              1919,
+              587
+            ],
+            [
+              1510,
+              425
+            ]
+          ]
+        ],
+        "crop_padding_px": 235
+      },
+      "wide_b": {
+        "reference": [
+          "S07_1",
+          0
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "table": [
+          [
+            25,
+            708
+          ],
+          [
+            194,
+            613
+          ],
+          [
+            1515,
+            601
+          ],
+          [
+            1651,
+            686
+          ]
+        ],
+        "activity": [
+          [
+            192,
+            230
+          ],
+          [
+            1210,
+            185
+          ],
+          [
+            1645,
+            230
+          ],
+          [
+            1690,
+            560
+          ],
+          [
+            1640,
+            720
+          ],
+          [
+            192,
+            740
+          ]
+        ],
+        "reflections": [
+          [
+            [
+              1705,
+              0
+            ],
+            [
+              1919,
+              0
+            ],
+            [
+              1919,
+              540
+            ],
+            [
+              1650,
+              420
+            ]
+          ]
+        ],
+        "crop_padding_px": 235
+      }
+    }
+  },
+  "borderline": [
+    [
+      "S05_1",
+      "O01",
+      1
+    ]
+  ],
+  "total_frames": 21080
+}

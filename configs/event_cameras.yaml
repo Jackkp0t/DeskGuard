@@ -1,0 +1,26 @@
+# P5 formal set: two fixed framings. Coordinates in 1920 x 1080 source pixels.
+# Left activity edge is inset 10% of the frame to observe exits before clipping.
+groups:
+  S01: wide_a
+  S02: wide_a
+  S03: wide_a
+  S04: wide_a
+  S05: wide_a
+  S06: wide_b
+  S07: wide_b
+  S08: wide_b
+cameras:
+  wide_a:
+    reference: [S01_1, 0]
+    resolution: [1920, 1080]
+    table: [[0, 645], [90, 598], [1370, 573], [1467, 645], [0, 686]]
+    activity: [[192, 230], [1100, 185], [1475, 230], [1520, 560], [1470, 720], [192, 740]]
+    reflections: [[[1560, 0], [1919, 0], [1919, 587], [1510, 425]]]
+    crop_padding_px: 235
+  wide_b:
+    reference: [S07_1, 0]
+    resolution: [1920, 1080]
+    table: [[25, 708], [194, 613], [1515, 601], [1651, 686]]
+    activity: [[192, 230], [1210, 185], [1645, 230], [1690, 560], [1640, 720], [192, 740]]
+    reflections: [[[1705, 0], [1919, 0], [1919, 540], [1650, 420]]]
+    crop_padding_px: 235

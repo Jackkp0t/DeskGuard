@@ -1,0 +1,24 @@
+# Original-frame pixel coordinates. Each setup is calibrated independently.
+cameras:
+  desk_close:
+    reference: [D01, 63]
+    resolution: [1920, 1080]
+    table: [[0, 810], [1919, 801], [1919, 943], [0, 962]]
+    activity: [[15, 475], [1630, 475], [1710, 807], [0, 834]]
+    reflections: [[[1825, 0], [1919, 0], [1919, 505], [1795, 472]]]
+    crop_padding_px: 300
+  desk_wide:
+    reference: [D05, 415]
+    resolution: [1920, 1080]
+    table: [[0, 635], [105, 599], [1392, 574], [1465, 645], [0, 684]]
+    activity: [[0, 230], [1100, 185], [1475, 230], [1520, 560], [1470, 720], [0, 740]]
+    reflections: [[[1560, 0], [1919, 0], [1919, 587], [1510, 425]]]
+    crop_padding_px: 235
+  desk_front:
+    # D04 and D06 share the same front view, with exits on both sides.
+    reference: [D04, 191]
+    resolution: [1920, 1080]
+    table: [[105, 688], [255, 593], [1518, 581], [1648, 658]]
+    activity: [[195, 245], [1450, 215], [1540, 715], [170, 735]]
+    reflections: [[[1510, 0], [1919, 0], [1919, 522], [1460, 380]]]
+    crop_padding_px: 235

@@ -1,0 +1,417 @@
+{
+  "summary_sha256": "1efd0890fc358a44dafb1e0b4626771dc1279bcef7e72dc2987b69fd085e65bb",
+  "events_sha256": "f5ef130259f45a4b4ed5ed69302958e6dd7a79ff4c0928286afe83343b912ac2",
+  "refs_sha256": "f3545cb809c775b67e9a24b4bce88e9e7c045a0a44d452433d4db8afcfb20f48",
+  "protocol": {
+    "protocol": "p5_v1",
+    "duplicates": {
+      "S07_3": "S07_1"
+    },
+    "detection": {
+      "imgsz": 640,
+      "confidence": 0.25,
+      "nms_iou": 0.7,
+      "match_iou": 0.5,
+      "yolo11": {
+        "cup": "cup",
+        "book": "book",
+        "cell phone": "cell_phone"
+      },
+      "yoloe": {
+        "cup": "cup",
+        "book": "book",
+        "mobile phone": "cell_phone",
+        "pencil case": "pencil_case"
+      },
+      "manifest_sha256": "17dded57d9aab73782fca822cc9f522f9b9b111365910aadb0533882137229a1",
+      "samples_sha256": {
+        "dev": "e9c9b47759d638da1b97026c4ffa9e0b8836bbf48803299ea4e2451e1ab173c2",
+        "test": "51f3290e646b8a69a5bb773b526f792c1a5e1c0a5fc7717aa0673dee874624ee"
+      },
+      "weights_sha256": {
+        "yolo11s.pt": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+        "yoloe-11s-seg.pt": "8e439445c87338b79d9ce21dec109f4621e26df67e94d26ea1a98c1e64dce3e3",
+        "mobileclip_blt.ts": "a67804d1b0f07b8b9a20c1761ec0847f34660f5fa338ec70e8f3fce68ed95e54"
+      }
+    },
+    "event": {
+      "initial_window_s": 3.0,
+      "stable_placement_s": 0.5,
+      "leave_confirm_s": 1.0,
+      "alert_wait_s": 5.0,
+      "lookback_s": 3.0,
+      "missing_grace_s": 2.0,
+      "removal_confirm_s": 0.25,
+      "stable_radius_fraction": 0.012,
+      "distance_fraction": 0.25,
+      "edge_band_fraction": 0.01,
+      "outward_travel_fraction": 0.03,
+      "min_score": 0.5,
+      "min_margin": 0.1,
+      "approach_fraction": 0.025,
+      "motion_fraction": 0.1,
+      "space_weight": 0.4,
+      "time_weight": 0.35,
+      "motion_weight": 0.25
+    },
+    "event_matching": {
+      "reference_iou": 0.5,
+      "early_s": 2.0,
+      "late_s": 2.0
+    }
+  },
+  "implementation_sha256": {
+    "score_events.py": "3582e819958c08c14e1cf795b666a3f5e9d42097453390162b227ee818bbd58e",
+    "event_metrics.py": "42339b8b4023b59de8d2a35f95e0ba5129afb6b1943bd37959992452d22c4a24",
+    "evaluator.py": "895910d1b8210b28651ec797eecec2bb7eaf8a7919dcbeff0bf79dbe4685b9e7",
+    "baselines.py": "c16661e6001c559efec9d88b731e04fa2b525dd910aad7be06a244591d754e70"
+  },
+  "mappings": [
+    {
+      "track": [
+        "S02_2",
+        6,
+        1
+      ],
+      "reference": [
+        "S02_2",
+        "O02",
+        1
+      ],
+      "iou": 0.9693484065327813
+    },
+    {
+      "track": [
+        "S08_3",
+        7,
+        1
+      ],
+      "reference": [
+        "S08_3",
+        "O02",
+        1
+      ],
+      "iou": 0.9567861260952255
+    },
+    {
+      "track": [
+        "S06_2",
+        6,
+        1
+      ],
+      "reference": [
+        "S06_2",
+        "O01",
+        1
+      ],
+      "iou": 0.9566888744675915
+    },
+    {
+      "track": [
+        "S01_3",
+        4,
+        1
+      ],
+      "reference": [
+        "S01_3",
+        "O01",
+        1
+      ],
+      "iou": 0.9467754843603279
+    },
+    {
+      "track": [
+        "S06_3",
+        1,
+        1
+      ],
+      "reference": [
+        "S06_3",
+        "O01",
+        1
+      ],
+      "iou": 0.9446533680829862
+    },
+    {
+      "track": [
+        "S06_1",
+        1,
+        1
+      ],
+      "reference": [
+        "S06_1",
+        "O01",
+        1
+      ],
+      "iou": 0.9424577703128477
+    },
+    {
+      "track": [
+        "S04_2",
+        1,
+        1
+      ],
+      "reference": [
+        "S04_2",
+        "O01",
+        1
+      ],
+      "iou": 0.9361425182600903
+    },
+    {
+      "track": [
+        "S01_2",
+        2,
+        1
+      ],
+      "reference": [
+        "S01_2",
+        "O01",
+        1
+      ],
+      "iou": 0.9340432309885086
+    },
+    {
+      "track": [
+        "S03_2",
+        9,
+        1
+      ],
+      "reference": [
+        "S03_2",
+        "O01",
+        1
+      ],
+      "iou": 0.9336200488595751
+    },
+    {
+      "track": [
+        "S08_2",
+        6,
+        1
+      ],
+      "reference": [
+        "S08_2",
+        "O02",
+        1
+      ],
+      "iou": 0.9299595457422027
+    },
+    {
+      "track": [
+        "S02_3",
+        4,
+        1
+      ],
+      "reference": [
+        "S02_3",
+        "O02",
+        1
+      ],
+      "iou": 0.9297453105767592
+    },
+    {
+      "track": [
+        "S01_1",
+        1,
+        1
+      ],
+      "reference": [
+        "S01_1",
+        "O01",
+        1
+      ],
+      "iou": 0.9271908489304129
+    },
+    {
+      "track": [
+        "S08_3",
+        3,
+        1
+      ],
+      "reference": [
+        "S08_3",
+        "O01",
+        1
+      ],
+      "iou": 0.9116067224636096
+    },
+    {
+      "track": [
+        "S08_1",
+        2,
+        1
+      ],
+      "reference": [
+        "S08_1",
+        "O02",
+        1
+      ],
+      "iou": 0.9088018845308208
+    },
+    {
+      "track": [
+        "S08_1",
+        1,
+        1
+      ],
+      "reference": [
+        "S08_1",
+        "O01",
+        1
+      ],
+      "iou": 0.896606352117319
+    },
+    {
+      "track": [
+        "S08_2",
+        3,
+        1
+      ],
+      "reference": [
+        "S08_2",
+        "O01",
+        1
+      ],
+      "iou": 0.8905628801449905
+    },
+    {
+      "track": [
+        "S04_3",
+        1,
+        1
+      ],
+      "reference": [
+        "S04_3",
+        "O01",
+        1
+      ],
+      "iou": 0.8835014589122302
+    },
+    {
+      "track": [
+        "S02_1",
+        1,
+        1
+      ],
+      "reference": [
+        "S02_1",
+        "O01",
+        1
+      ],
+      "iou": 0.8296634667729803
+    },
+    {
+      "track": [
+        "S02_2",
+        7,
+        1
+      ],
+      "reference": [
+        "S02_2",
+        "O01",
+        1
+      ],
+      "iou": 0.8049423402279964
+    },
+    {
+      "track": [
+        "S02_1",
+        4,
+        1
+      ],
+      "reference": [
+        "S02_1",
+        "O02",
+        1
+      ],
+      "iou": 0.7910723059729544
+    },
+    {
+      "track": [
+        "S03_3",
+        5,
+        1
+      ],
+      "reference": [
+        "S03_3",
+        "O01",
+        1
+      ],
+      "iou": 0.6242585066926944
+    },
+    {
+      "track": [
+        "S03_1",
+        5,
+        1
+      ],
+      "reference": [
+        "S03_1",
+        "O01",
+        1
+      ],
+      "iou": 0.6180404379471556
+    },
+    {
+      "track": [
+        "S02_3",
+        1,
+        1
+      ],
+      "reference": [
+        "S02_3",
+        "O01",
+        1
+      ],
+      "iou": 0.6077796056180523
+    }
+  ],
+  "unmatched_refs": [
+    [
+      "S04_1",
+      "O01",
+      1
+    ],
+    [
+      "S05_1",
+      "O01",
+      1
+    ],
+    [
+      "S05_2",
+      "O01",
+      1
+    ],
+    [
+      "S05_3",
+      "O01",
+      1
+    ],
+    [
+      "S06_1",
+      "O02",
+      1
+    ],
+    [
+      "S06_2",
+      "O02",
+      1
+    ],
+    [
+      "S06_3",
+      "O02",
+      1
+    ],
+    [
+      "S07_1",
+      "O01",
+      1
+    ],
+    [
+      "S07_2",
+      "O01",
+      1
+    ]
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "python": "3.10.19",
+  "torch": "2.5.1+cu121",
+  "ultralytics": "8.4.215",
+  "numpy": "2.2.5",
+  "opencv": "5.1.0",
+  "device": "cuda:0",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

@@ -1,0 +1,41 @@
+# Frozen before test inference. Change the protocol version for future comparisons.
+protocol: p5_v1
+duplicates: {S07_3: S07_1}
+detection:
+  imgsz: 640
+  confidence: 0.25
+  nms_iou: 0.70
+  match_iou: 0.50
+  yolo11: {cup: cup, book: book, cell phone: cell_phone}
+  yoloe: {cup: cup, book: book, mobile phone: cell_phone, pencil case: pencil_case}
+  manifest_sha256: 17dded57d9aab73782fca822cc9f522f9b9b111365910aadb0533882137229a1
+  samples_sha256:
+    dev: e9c9b47759d638da1b97026c4ffa9e0b8836bbf48803299ea4e2451e1ab173c2
+    test: 51f3290e646b8a69a5bb773b526f792c1a5e1c0a5fc7717aa0673dee874624ee
+  weights_sha256:
+    yolo11s.pt: 85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5
+    yoloe-11s-seg.pt: 8e439445c87338b79d9ce21dec109f4621e26df67e94d26ea1a98c1e64dce3e3
+    mobileclip_blt.ts: a67804d1b0f07b8b9a20c1761ec0847f34660f5fa338ec70e8f3fce68ed95e54
+event:
+  initial_window_s: 3.0
+  stable_placement_s: 0.5
+  leave_confirm_s: 1.0
+  alert_wait_s: 5.0
+  lookback_s: 3.0
+  missing_grace_s: 2.0
+  removal_confirm_s: 0.25
+  stable_radius_fraction: 0.012
+  distance_fraction: 0.25
+  edge_band_fraction: 0.01
+  outward_travel_fraction: 0.03
+  min_score: 0.50
+  min_margin: 0.10
+  approach_fraction: 0.025
+  motion_fraction: 0.10
+  space_weight: 0.40
+  time_weight: 0.35
+  motion_weight: 0.25
+event_matching:
+  reference_iou: 0.50
+  early_s: 2.0
+  late_s: 2.0
