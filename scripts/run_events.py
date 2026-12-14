@@ -13,7 +13,7 @@ import cv2
 
 from run_perception import ROOT, Regions, annotate, sha256
 from deskguard.event_engine import EventConfig, EventEngine
-from deskguard.types import Detection, FrameRecord, PersonTrack, RejectedPerson, Track
+from deskguard.types import Detection, FrameRecord, PersonTrack, RejectedPerson, TemporalObservation, Track
 
 
 def detection(row):
@@ -22,8 +22,11 @@ def detection(row):
 
 def read_record(line: str) -> FrameRecord:
     row = json.loads(line)
-    for key, cls in (("persons", PersonTrack), ("objects", Track)):
-        row[key] = [cls(**{**obj, "detection": detection(obj["detection"])}) for obj in row[key]]
+    row["persons"] = [PersonTrack(**{**obj, "detection": detection(obj["detection"])}) for obj in row["persons"]]
+    row["objects"] = [
+        (TemporalObservation if "recovered_from_occlusion" in obj or "fused_category" in obj else Track)(
+            **{**obj, "detection": detection(obj["detection"])}) for obj in row["objects"]
+    ]
     row["rejected_persons"] = [RejectedPerson(detection(obj["detection"]), obj["reason"])
                                for obj in row.get("rejected_persons", [])]
     row["untracked_persons"] = [detection(d) for d in row.get("untracked_persons", [])]

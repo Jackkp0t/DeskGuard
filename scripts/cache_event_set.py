@@ -1,6 +1,7 @@
 """Build frame-only P2 caches in batches. No annotation input is used."""
 
 import argparse
+from contextlib import ExitStack
 from dataclasses import asdict
 from importlib.metadata import version
 import hashlib
@@ -13,6 +14,7 @@ import cv2
 import numpy as np
 import yaml
 
+from smoke_models import configure_yoloe, with_pencil_prompt
 from run_perception import (ROOT, OBJECT_TRACKER_CONFIG, PERSON_CONF, detection_rows,
                             sha256, Regions, ObjectTracker, FrameRecord, PersonTrack, RejectedPerson)
 
@@ -52,13 +54,13 @@ def batches(capture):
         yield images, times
 
 
-def process(capture, stream, meta, regions, models, tracker_path):
+def process(capture, stream, meta, regions, models, tracker_path, candidates=None):
     from ultralytics.engine.results import Boxes
     from ultralytics.trackers.byte_tracker import BYTETracker
     from ultralytics.utils import IterableSimpleNamespace
 
     people = BYTETracker(IterableSimpleNamespace(**yaml.safe_load(tracker_path.read_bytes())))
-    objects = ObjectTracker(regions.resolution, **meta["object_tracker"])
+    objects = ObjectTracker(regions.resolution, on_table=regions.on_table, **meta["object_tracker"])
     opts = dict(imgsz=meta["imgsz"], device=meta["device"], verbose=False, iou=meta["nms_iou"])
     count = 0
     for images, times in batches(capture):
@@ -75,17 +77,24 @@ def process(capture, stream, meta, regions, models, tracker_path):
             tracks = [PersonTrack(pid, accepted[i], True, t, regions.in_activity(accepted[i].bbox))
                       for i, pid in sorted(assigned.items(), key=lambda pair: pair[1])]
             detections = detection_rows(item, meta["canonical_names"], meta["object_confidence"])
-            record = FrameRecord(meta["video_id"], count, t, tracks, objects.update(detections, t),
+            if candidates is not None:
+                candidates.write(json.dumps({"frame_id": count, "timestamp_s": t,
+                                             "objects": [asdict(d) for d in detections]},
+                                            separators=(",", ":")) + "\n")
+            record = FrameRecord(meta["video_id"], count, t, tracks, objects.update(detections, t, frame=frame),
                                  [RejectedPerson(d, reason) for d, reason in rejected],
                                  [d for i, d in enumerate(accepted) if i not in assigned])
             stream.write(json.dumps(asdict(record), separators=(",", ":")) + "\n")
             count += 1
+        if count % (BATCH * 32) == 0:
+            print(f"{meta['video_id']}: {count}/{meta['source_frame_count']} frames", flush=True)
     if not count or count != meta["source_frame_count"]:
         raise ValueError(f"Decoded {count} of {meta['source_frame_count']} frames")
     return count
 
 
-def main(output):
+def main(output, deduplicate_objects=False, pencil_prompt=None, weights_dir=None, save_candidates=False,
+         dormant_seconds=0.0, class_fusion=False):
     os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / "models/.ultralytics"))
     os.environ["YOLO_OFFLINE"] = "true"
     import torch
@@ -97,26 +106,38 @@ def main(output):
     config = protocol["detection"]
     selected = select_sources(ROOT / "dataset/test", views["groups"], protocol["duplicates"])
     device = "cuda:0" if torch.cuda.is_available() else "cpu"
-    weights = ROOT / "models"
+    weights = (ROOT / "models" if weights_dir is None else weights_dir).resolve()
     for name, expected in config["weights_sha256"].items():
         if sha256(weights / name) != expected:
             raise ValueError(f"Weight mismatch: {name}")
     settings.update({"weights_dir": str(weights), "sync": False})
     yolo = YOLO(str(weights / "yolo11s.pt"))
     model = YOLOE(str(weights / "yoloe-11s-seg.pt")).to(device)
-    prompts = list(config["yoloe"])
-    model.set_classes(prompts, model.get_text_pe(prompts))
+    object_names = with_pencil_prompt(config["yoloe"], pencil_prompt)
+    prompts = list(object_names)
+    configure_yoloe(model, object_names, weights / "mobileclip_blt.ts")
     tracker = Path(ultralytics.__file__).parent / "cfg/trackers/bytetrack.yaml"
     sources = [Path(__file__), Path(__file__).with_name("run_perception.py"), Path(__file__).with_name("smoke_models.py"),
-               *(ROOT / "src/deskguard" / f for f in ("types.py", "roi.py", "object_tracker.py"))]
+               *(ROOT / "src/deskguard" / f for f in ("types.py", "roi.py", "object_tracker.py", "temporal.py"))]
+    tracker_options = OBJECT_TRACKER_CONFIG.copy()
+    if deduplicate_objects:
+        tracker_options["duplicate_filter"] = True
+    if dormant_seconds:
+        tracker_options["dormant_s"] = dormant_seconds
+    if class_fusion:
+        tracker_options["class_fusion"] = True
     common = dict(schema_version=1, device=device, batch_size=BATCH, sample_stride=1,
                   object_model="yoloe", object_crop_xyxy=None, track_off_table=True,
-                  text_prompts=prompts, canonical_names=config["yoloe"], imgsz=config["imgsz"],
+                  text_prompts=prompts, canonical_names=object_names, imgsz=config["imgsz"],
                   person_confidence=PERSON_CONF, object_confidence=config["confidence"], nms_iou=config["nms_iou"],
-                  object_tracker=OBJECT_TRACKER_CONFIG, bytetrack_config_sha256=sha256(tracker),
+                  object_tracker=tracker_options,
+                  bytetrack_config_sha256=sha256(tracker),
                   weights_sha256=config["weights_sha256"], implementation_sha256={p.name: sha256(p) for p in sources},
                   versions={k: version(k) for k in ("torch", "ultralytics", "lap", "numpy", "clip")} | {"opencv": cv2.__version__},
                   gpu=torch.cuda.get_device_name(0) if device != "cpu" else None)
+    if save_candidates:
+        common["raw_candidates"] = True
+    files = ("frames.jsonl", "candidates.jsonl") if save_candidates else ("frames.jsonl",)
     output.mkdir(parents=True, exist_ok=True)
     paths = []
     for path, digest, camera in selected:
@@ -136,17 +157,20 @@ def main(output):
             if dest.exists():
                 cached = json.loads((dest / "metadata.json").read_bytes())
                 if (cached["cache_key"] != key or any(cached[k] != val for k, val in meta.items())
-                        or sha256(dest / "frames.jsonl") != cached["file_sha256"]["frames.jsonl"]):
+                        or any(sha256(dest / name) != cached["file_sha256"][name] for name in files)):
                     raise ValueError(f"Cache integrity failure: {dest}")
                 print("Verified", dest, flush=True)
                 continue
             with TemporaryDirectory(dir=output) as scratch:
                 stage = Path(scratch) / "complete"
                 stage.mkdir()
-                with (stage / "frames.jsonl").open("w", encoding="utf-8", newline="\n") as stream:
-                    count = process(cap, stream, meta, regions, (yolo, model), tracker)
+                with ExitStack() as files_open:
+                    streams = {name: files_open.enter_context((stage / name).open("w", encoding="utf-8", newline="\n"))
+                               for name in files}
+                    count = process(cap, streams["frames.jsonl"], meta, regions, (yolo, model), tracker,
+                                    candidates=streams.get("candidates.jsonl"))
                 meta.update(cache_key=key, frame_count=count, timestamp_fallback_frames=0,
-                            file_sha256={"frames.jsonl": sha256(stage / "frames.jsonl")})
+                            file_sha256={name: sha256(stage / name) for name in files})
                 (stage / "metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
                 stage.rename(dest)
                 print(count, dest, flush=True)
@@ -165,4 +189,13 @@ def main(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    main(parser.parse_args().output)
+    parser.add_argument("--pencil-prompt", choices=("pencil case", "zippered pouch"))
+    parser.add_argument("--deduplicate-objects", action="store_true")
+    parser.add_argument("--dormant-seconds", type=float, choices=(3.0, 5.0), default=0.0)
+    parser.add_argument("--class-fusion", action="store_true")
+    parser.add_argument("--weights-dir", type=Path)
+    parser.add_argument("--save-candidates", action="store_true",
+                        help="Save pre-tracker detections for paired object-tracker replay.")
+    args = parser.parse_args()
+    main(args.output, args.deduplicate_objects, args.pencil_prompt, args.weights_dir, args.save_candidates,
+         args.dormant_seconds, args.class_fusion)

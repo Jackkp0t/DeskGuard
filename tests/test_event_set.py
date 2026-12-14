@@ -6,7 +6,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from cache_event_set import BATCH, batches, select_sources
-from evaluate_event_set import validate_selection, check_times
+from evaluate_event_set import validate_selection, check_times, verify_metadata
+from smoke_models import with_pencil_prompt
 
 
 class Stream:
@@ -59,3 +60,22 @@ class EventSetTests(unittest.TestCase):
         self.assertTrue(check_times(event, frames, times, 5))
         with self.assertRaises(ValueError):
             check_times(dict(event, leave_time="2.1"), frames, times, 5)
+
+    def test_candidate_prompt_requires_matching_formal_cache(self):
+        base_names = {"book": "book", "pencil case": "pencil_case"}
+        names = with_pencil_prompt(base_names, "zippered pouch")
+        self.assertIn("pencil case", base_names)
+        frozen = dict(videos={"D": "sha"}, batch=8, model="yoloe", track_off_table=True, stride=1)
+        cameras = dict(groups={"group": "camera"}, cameras={"camera": {"resolution": [1920, 1080]}})
+        metadata = dict(video_id="D", source_path="dataset/test/group/D.mp4", source_sha256="sha",
+                        camera="camera", regions=cameras["cameras"]["camera"], batch_size=8,
+                        object_model="yoloe", track_off_table=True, sample_stride=1,
+                        object_crop_xyxy=None, imgsz=640, canonical_names=names, text_prompts=list(names),
+                        object_confidence=0.25, nms_iou=0.70, weights_sha256={}, timestamp_fallback_frames=0,
+                        implementation_sha256={}, object_tracker={"duplicate_filter": True},
+                        person_confidence=0.10, versions={}, device="cpu", bytetrack_config_sha256="tracker")
+        detection = dict(yoloe=names, imgsz=640, confidence=0.25, nms_iou=0.70, weights_sha256={})
+        verify_metadata([metadata], frozen, dict(duplicates={}, detection=detection), cameras)
+        with self.assertRaisesRegex(ValueError, "canonical_names"):
+            verify_metadata([metadata], frozen, dict(duplicates={}, detection=detection | {"yoloe": base_names}),
+                            cameras)

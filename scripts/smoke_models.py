@@ -18,6 +18,36 @@ WEIGHT_NAMES = {
 }
 SHARED_CLASSES = {"cup": "cup", "book": "book", "cell phone": "cell_phone"}
 PROMPTS = {"cup": "cup", "book": "book", "mobile phone": "cell_phone", "pencil case": "pencil_case"}
+
+
+def with_pencil_prompt(names, prompt):
+    if prompt is None:
+        return names
+    return {prompt if label == "pencil_case" else key: label for key, label in names.items()}
+
+
+def configure_yoloe(model, names, encoder_path):
+    prompts = list(names)
+    if os.name != "nt" or str(encoder_path).isascii():
+        model.set_classes(prompts, model.get_text_pe(prompts))
+        return
+
+    # The native TorchScript filename loader can fail on non-ASCII paths on Windows.
+    from unittest.mock import patch
+    import torch
+
+    original_load = torch.jit.load
+
+    def load_from_stream(file, *args, **kwargs):
+        if isinstance(file, (str, Path)) and Path(file) == encoder_path:
+            with encoder_path.open("rb") as stream:
+                return original_load(stream, *args, **kwargs)
+        return original_load(file, *args, **kwargs)
+
+    with patch.object(torch.jit, "load", load_from_stream):
+        model.set_classes(prompts, model.get_text_pe(prompts))
+
+
 COLORS = {
     "cup": (80, 235, 105),
     "book": (255, 205, 65),
@@ -98,8 +128,7 @@ def run(args):
         ultralytics.settings.update({"weights_dir": str(weights.parent), "sync": False})
         model = YOLOE(str(weights)).to(device)
         class_names = PROMPTS
-        prompts = list(class_names)
-        model.set_classes(prompts, model.get_text_pe(prompts))
+        configure_yoloe(model, class_names, encoder)
     else:
         model = YOLO(str(weights))
         class_names = {"person": "person"} if tracking else SHARED_CLASSES

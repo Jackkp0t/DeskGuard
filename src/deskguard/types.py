@@ -20,6 +20,12 @@ class Track:
 
 
 @dataclass(frozen=True)
+class TemporalObservation(Track):
+    recovered_from_occlusion: bool = False
+    fused_category: bool = False
+
+
+@dataclass(frozen=True)
 class PersonTrack(Track):
     in_activity_roi: bool
 
