@@ -83,6 +83,7 @@ class Episode:
     outside_x: float | None = None
     exiting_edge: bool = False
     last_inside_s: float | None = None
+    state_before_occlusion: str | None = None
 
     @property
     def outcome(self) -> str:
@@ -141,11 +142,16 @@ class EventEngine:
                     self.completed.append(prev)
                 self.episodes[oid] = Episode(oid, prev.episode_id + 1 if prev else 1,
                                              obj.detection.class_name, t, t)
+            elif (prev is not None and prev.state == "MISSING"
+                  and getattr(obj, "recovered_from_occlusion", False) and self.on_table(obj.detection)):
+                self._resume_after_occlusion(prev)
         alerts = []
         for oid, item in self.episodes.items():
             if item.state in ("REMOVED", "MISSING"):
                 continue
             obj = observed.get(oid)
+            if obj and getattr(obj, "fused_category", False) and item.alert_s is None:
+                item.class_name = obj.detection.class_name
             visible = self._presence(item, obj, t)
             if item.state == "NEW" and visible:
                 self._placement(item, obj, t)
@@ -161,10 +167,23 @@ class EventEngine:
                                     obj.detection.bbox, item.association_score))
         return alerts
 
+    @staticmethod
+    def _resume_after_occlusion(item: Episode):
+        prior = item.state_before_occlusion
+        if prior in ("ATTENDED", "PENDING"):
+            item.state = "ATTENDED"
+            item.leave_s = item.outside_since = item.outside_x = None
+            item.exiting_edge = False
+        else:
+            item.state = prior or "UNKNOWN"
+        item.reason = "appearance_recovered"
+        item.state_before_occlusion = None
+
     def _presence(self, item: Episode, obj: Track | None, t: float) -> bool:
         if obj is None:
             item.off_table_since = item.stable_since = None
             if t - item.last_seen_s > self.config.missing_grace_s:
+                item.state_before_occlusion = item.state
                 item.state, item.reason = "MISSING", "lost_track"
             return False
         item.last_seen_s = t

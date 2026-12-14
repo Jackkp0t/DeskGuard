@@ -16,7 +16,7 @@ import cv2
 import numpy as np
 import yaml
 
-from smoke_models import PROMPTS, ROOT, SHARED_CLASSES, sha256
+from smoke_models import PROMPTS, ROOT, SHARED_CLASSES, configure_yoloe, sha256, with_pencil_prompt
 
 sys.path.insert(0, str(ROOT / "src"))
 from deskguard.object_tracker import ObjectTracker
@@ -98,9 +98,9 @@ def run_video(capture, output, inputs, regions, weights_dir, tracker_path):
     if backend == "yoloe":
         settings.update({"weights_dir": str(weights_dir), "sync": False})
         object_model = YOLOE(str(weights_dir / "yoloe-11s-seg.pt")).to(inputs["device"])
-        prompts = list(PROMPTS)
-        object_model.set_classes(prompts, object_model.get_text_pe(prompts))
-        object_names, object_options = PROMPTS, {}
+        object_names = inputs["canonical_names"]
+        configure_yoloe(object_model, object_names, weights_dir / "mobileclip_blt.ts")
+        object_options = {}
     elif not shared_pass:
         object_model = yolo
         object_names = SHARED_CLASSES
@@ -108,7 +108,7 @@ def run_video(capture, output, inputs, regions, weights_dir, tracker_path):
 
     tracker_settings = yaml.safe_load(tracker_path.read_text(encoding="utf-8"))
     people = BYTETracker(IterableSimpleNamespace(**tracker_settings))
-    objects = ObjectTracker(regions.resolution, **OBJECT_TRACKER_CONFIG)
+    objects = ObjectTracker(regions.resolution, on_table=regions.on_table, **inputs["object_tracker"])
     fps = inputs["fps"]
     frame_id, timestamp, fallback_frames = 0, -1.0, 0
 
@@ -145,7 +145,7 @@ def run_video(capture, output, inputs, regions, weights_dir, tracker_path):
                 candidates = detection_rows(result, object_names, OBJECT_CONF, crop)
             if not inputs["track_off_table"]:
                 candidates = [hit for hit in candidates if regions.on_table(hit)]
-            tracks = objects.update(candidates, timestamp)
+            tracks = objects.update(candidates, timestamp, frame=frame)
             record = FrameRecord(
                 inputs["video_id"], frame_id, timestamp, person_tracks, tracks,
                 [RejectedPerson(hit, reason) for hit, reason in rejected],
@@ -171,7 +171,7 @@ def run(args):
         raise ValueError(f"Unknown camera {args.camera!r}; choose from {', '.join(cameras)}")
     profile = cameras[args.camera]
     regions = Regions(profile["resolution"], profile["table"], profile["activity"], profile["reflections"])
-    weights_dir = (ROOT / "models").resolve()
+    weights_dir = args.weights_dir.resolve()
     weights = ["yolo11s.pt"]
     if args.object_model == "yoloe":
         weights.extend(("yoloe-11s-seg.pt", "mobileclip_blt.ts"))
@@ -188,9 +188,18 @@ def run(args):
         if actual_size != (width, height):
             raise ValueError(f"Video resolution {actual_size} does not match camera {args.camera}: {(width, height)}")
         device = args.device or ("cuda:0" if torch.cuda.is_available() else "cpu")
+        object_names = with_pencil_prompt(PROMPTS, args.pencil_prompt) if args.object_model == "yoloe" else SHARED_CLASSES
         # Editing the downstream event rules must not invalidate perception.
         implementation = [Path(__file__), Path(__file__).with_name("smoke_models.py"),
-                          *(ROOT / "src" / "deskguard" / name for name in ("types.py", "roi.py", "object_tracker.py"))]
+                          *(ROOT / "src" / "deskguard" / name for name in
+                            ("types.py", "roi.py", "object_tracker.py", "temporal.py"))]
+        tracker_options = OBJECT_TRACKER_CONFIG.copy()
+        if args.deduplicate_objects:
+            tracker_options["duplicate_filter"] = True
+        if args.dormant_seconds:
+            tracker_options["dormant_s"] = args.dormant_seconds
+        if args.class_fusion:
+            tracker_options["class_fusion"] = True
         inputs = {
             "schema_version": SCHEMA_VERSION,
             "video_id": args.video.stem,
@@ -203,9 +212,9 @@ def run(args):
             "object_crop_xyxy": regions.crop_bounds(profile["crop_padding_px"]) if args.crop_objects else None,
             "object_model": args.object_model,
             "track_off_table": args.track_off_table,
-            "canonical_names": PROMPTS if args.object_model == "yoloe" else SHARED_CLASSES,
-            "text_prompts": list(PROMPTS) if args.object_model == "yoloe" else [],
-            "object_tracker": OBJECT_TRACKER_CONFIG,
+            "canonical_names": object_names,
+            "text_prompts": list(object_names) if args.object_model == "yoloe" else [],
+            "object_tracker": tracker_options,
             "imgsz": IMAGE_SIZE,
             "person_confidence": PERSON_CONF,
             "object_confidence": OBJECT_CONF,
@@ -251,12 +260,20 @@ def main():
     parser.add_argument("--camera", required=True, help="A calibrated key in configs/rois.yaml.")
     parser.add_argument("--config", type=Path, default=ROOT / "configs" / "rois.yaml")
     parser.add_argument("--object-model", choices=("yolo11", "yoloe"), default="yolo11")
+    parser.add_argument("--pencil-prompt", choices=("pencil case", "zippered pouch"))
+    parser.add_argument("--deduplicate-objects", action="store_true",
+                        help="Suppress overlapping duplicate object proposals before tracking.")
+    parser.add_argument("--dormant-seconds", type=float, choices=(3.0, 5.0), default=0.0)
+    parser.add_argument("--class-fusion", action="store_true")
     parser.add_argument("--track-off-table", action="store_true",
                         help="Keep off-table observations for the event engine to confirm removal.")
     parser.add_argument("--crop-objects", action="store_true", help="Run only the object branch on the padded table crop.")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "outputs" / "p2")
+    parser.add_argument("--weights-dir", type=Path, default=ROOT / "models")
     parser.add_argument("--device", choices=("cpu", "cuda:0"))
     args = parser.parse_args()
+    if args.pencil_prompt and args.object_model != "yoloe":
+        parser.error("--pencil-prompt requires --object-model yoloe")
     for path in (args.video, args.config):
         if not path.is_file():
             parser.error(f"file not found: {path}")

@@ -11,6 +11,7 @@ import yaml
 
 from compare_events import compare
 from run_events import ROOT, sha256
+from smoke_models import with_pencil_prompt
 from score_events import read_rows, score, write_rows
 from deskguard.baselines import METHODS
 from deskguard.event_metrics import evaluate, reference_from_rows
@@ -110,9 +111,10 @@ def diagnostics(run, output, refs, borderline, protocol):
         write_rows(output / "sensitivity_earlier_return.csv", rows, list(rows[0]))
 
 
-def main(manifest, labels, output):
+def main(manifest, labels, output, pencil_prompt=None):
     config = ROOT / "configs/p5.yaml"
     protocol = yaml.safe_load(config.read_bytes())
+    protocol["detection"]["yoloe"] = with_pencil_prompt(protocol["detection"]["yoloe"], pencil_prompt)
     camera = yaml.safe_load((ROOT / "configs/event_cameras.yaml").read_bytes())
     frozen = json.loads((labels / "freeze.json").read_bytes())
     for path, expected in frozen["files"].items():
@@ -130,6 +132,7 @@ def main(manifest, labels, output):
     diagnostics(run, scores, refs, borderline, protocol)
     record = dict(freeze=frozen, python=python_version(), numpy_runtime=np.__version__,
                   package_versions=metadata[0]["versions"], gpu=metadata[0]["gpu"],
+                  text_prompts=metadata[0]["text_prompts"], object_tracker=metadata[0]["object_tracker"],
                   evaluator_sha256=sha256(Path(__file__)), manifest_sha256=sha256(manifest),
                   camera_profiles=camera, borderline=sorted(borderline),
                   total_frames=sum(m["frame_count"] for m in metadata))
@@ -141,5 +144,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--pencil-prompt", choices=("pencil case", "zippered pouch"))
     args = parser.parse_args()
-    main(args.manifest, ROOT / "dataset/annotations/p5_v1", args.output)
+    main(args.manifest, ROOT / "dataset/annotations/p5_v1", args.output, args.pencil_prompt)
