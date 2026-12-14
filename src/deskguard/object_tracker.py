@@ -38,8 +38,8 @@ def suppress_duplicate_detections(detections: list[Detection], history: list[Tra
                     or not _nearly_identical(box.bbox, other.bbox, SAME_CLASS_DUPLICATE_IOU)):
                 continue
             first, second = anchors[i], anchors[j]
-            if (first is not None and second is not None and first.track_id != second.track_id
-                    and not _nearly_identical(first.detection.bbox, second.detection.bbox, SAME_CLASS_DUPLICATE_IOU)):
+            # Neighbors can stay close for many frames after first converging.
+            if first is not None and second is not None and first.track_id != second.track_id:
                 continue
             break
         else:

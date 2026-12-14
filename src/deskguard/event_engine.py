@@ -144,18 +144,25 @@ class EventEngine:
                                              obj.detection.class_name, t, t)
             elif (prev is not None and prev.state == "MISSING"
                   and getattr(obj, "recovered_from_occlusion", False) and self.on_table(obj.detection)):
-                self._resume_after_occlusion(prev)
+                prev.state = prev.state_before_occlusion or "UNKNOWN"
+                prev.state_before_occlusion = None
+                prev.reason = "appearance_recovered"
         alerts = []
         for oid, item in self.episodes.items():
-            if item.state in ("REMOVED", "MISSING"):
+            if item.state == "REMOVED":
                 continue
             obj = observed.get(oid)
-            if obj and getattr(obj, "fused_category", False) and item.alert_s is None:
-                item.class_name = obj.detection.class_name
-            visible = self._presence(item, obj, t)
-            if item.state == "NEW" and visible:
+            visible = False
+            if item.state != "MISSING":
+                if obj and getattr(obj, "fused_category", False) and item.alert_s is None:
+                    item.class_name = obj.detection.class_name
+                visible = self._presence(item, obj, t)
+            if item.state == "MISSING":
+                self._track_missing_placer(item, people.get(item.placer_track_id), t)
+            elif item.state == "NEW" and visible:
                 self._placement(item, obj, t)
-            elif item.state in ("ATTENDED", "PENDING") or item.reason == "placer_lost":
+            elif item.state in ("ATTENDED", "PENDING") or (
+                    item.state == "UNKNOWN" and item.placer_track_id is not None):
                 self._departure(item, people.get(item.placer_track_id), t)
 
             # A retained box, a possible removal or a return can never trigger an alert.
@@ -167,17 +174,14 @@ class EventEngine:
                                     obj.detection.bbox, item.association_score))
         return alerts
 
-    @staticmethod
-    def _resume_after_occlusion(item: Episode):
-        prior = item.state_before_occlusion
-        if prior in ("ATTENDED", "PENDING"):
-            item.state = "ATTENDED"
-            item.leave_s = item.outside_since = item.outside_x = None
-            item.exiting_edge = False
-        else:
-            item.state = prior or "UNKNOWN"
-        item.reason = "appearance_recovered"
-        item.state_before_occlusion = None
+    def _track_missing_placer(self, item: Episode, person: PersonTrack | None, t: float):
+        # A missing object blocks alerts, but the placer can still return or leave again.
+        if item.placer_track_id is None or item.state_before_occlusion not in ("ATTENDED", "PENDING", "UNKNOWN"):
+            return
+        item.state = item.state_before_occlusion
+        self._departure(item, person, t)
+        item.state_before_occlusion = item.state
+        item.state, item.reason = "MISSING", "lost_track"
 
     def _presence(self, item: Episode, obj: Track | None, t: float) -> bool:
         if obj is None:

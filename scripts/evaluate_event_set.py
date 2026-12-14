@@ -53,6 +53,9 @@ def verify_metadata(metadata, frozen, protocol, camera):
         for key in ("implementation_sha256", "object_tracker", "person_confidence", "versions",
                     "device", "bytetrack_config_sha256"):
             required[key] = metadata[0][key]
+        for key in ("replay_sha256", "replay_versions"):
+            if m.get(key) != metadata[0].get(key):
+                raise ValueError(f"Incompatible cache {m['video_id']}: {key}")
         for k, v in required.items():
             if m[k] != v:
                 raise ValueError(f"Incompatible cache {m['video_id']}: {k}")
@@ -125,7 +128,7 @@ def main(manifest, labels, output, pencil_prompt=None):
     verify_metadata(metadata, frozen, protocol, camera)
     output.mkdir(parents=True, exist_ok=False)
     run = output / "predictions"
-    compare(caches, run, config)
+    compare(caches, run, protocol)
     refs, borderline = audit_references(caches, metadata, labels, protocol)
     scores = output / "scores"
     score(run, labels / "events.csv", labels / "object_refs.csv", scores)
@@ -133,6 +136,11 @@ def main(manifest, labels, output, pencil_prompt=None):
     record = dict(freeze=frozen, python=python_version(), numpy_runtime=np.__version__,
                   package_versions=metadata[0]["versions"], gpu=metadata[0]["gpu"],
                   text_prompts=metadata[0]["text_prompts"], object_tracker=metadata[0]["object_tracker"],
+                  inference_sha256=metadata[0]["implementation_sha256"],
+                  replay_sha256=metadata[0].get("replay_sha256"), replay_versions=metadata[0].get("replay_versions"),
+                  event_sha256=json.loads((run / "summary.json").read_bytes())["implementation_sha256"],
+                  cache_keys={m["video_id"]: m["cache_key"] for m in metadata},
+                  parent_cache_keys={m["video_id"]: m["parent_cache_key"] for m in metadata if "parent_cache_key" in m},
                   evaluator_sha256=sha256(Path(__file__)), manifest_sha256=sha256(manifest),
                   camera_profiles=camera, borderline=sorted(borderline),
                   total_frames=sum(m["frame_count"] for m in metadata))

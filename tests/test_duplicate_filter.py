@@ -31,6 +31,9 @@ class DuplicateFilterTests(unittest.TestCase):
         self.assertEqual([(t.track_id, t.observed) for t in after],
                          [(t.track_id, True) for t in before])
         self.assertEqual([t.detection for t in after], [closer_left, closer_right])
+        for i in range(2, 31):
+            tracks = self.tracker.update([closer_left, closer_right], i / 10)
+            self.assertEqual([(t.track_id, t.observed) for t in tracks], [(1, True), (2, True)])
 
     def test_recent_pencil_track_suppresses_same_size_book_conflict(self):
         pencil = hit("pencil_case", (100, 300, 210, 400), 0.84)

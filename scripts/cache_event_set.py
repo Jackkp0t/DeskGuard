@@ -118,7 +118,8 @@ def main(output, deduplicate_objects=False, pencil_prompt=None, weights_dir=None
     configure_yoloe(model, object_names, weights / "mobileclip_blt.ts")
     tracker = Path(ultralytics.__file__).parent / "cfg/trackers/bytetrack.yaml"
     sources = [Path(__file__), Path(__file__).with_name("run_perception.py"), Path(__file__).with_name("smoke_models.py"),
-               *(ROOT / "src/deskguard" / f for f in ("types.py", "roi.py", "object_tracker.py", "temporal.py"))]
+               *(ROOT / "src/deskguard" / f for f in
+                 ("types.py", "roi.py", "object_tracker.py", "temporal.py", "evaluator.py"))]
     tracker_options = OBJECT_TRACKER_CONFIG.copy()
     if deduplicate_objects:
         tracker_options["duplicate_filter"] = True

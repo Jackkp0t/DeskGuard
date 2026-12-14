@@ -56,8 +56,9 @@ class Comparison:
                 if token in self.fired or t < since + config.alert_wait_s:
                     continue
                 self.fired.add(token)
+                # An earlier placer alert freezes its own label, not the other rules' observations.
                 alerts.append(dict(video_id=frame.video_id, object_track_id=obj.track_id,
-                                   episode_id=item.episode_id, class_name=item.class_name,
+                                   episode_id=item.episode_id, class_name=obj.detection.class_name,
                                    place_s=item.place_s, timer_start_s=since, alert_s=t,
                                    bbox=obj.detection.bbox, method=method))
         return alerts + [asdict(a) for a in ours]

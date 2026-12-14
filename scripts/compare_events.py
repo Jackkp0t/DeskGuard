@@ -12,8 +12,7 @@ from deskguard.baselines import Comparison, METHODS
 from deskguard.event_engine import EventConfig, EventEngine
 
 
-def compare(caches, output, config_path):
-    protocol = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+def compare(caches, output, protocol):
     config = EventConfig(**protocol["event"])
     output.mkdir(parents=True, exist_ok=False)
     sources = [Path(__file__), Path(__file__).with_name("run_events.py"),
@@ -73,4 +72,4 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--config", type=Path, default=ROOT / "configs/p5.yaml")
     args = parser.parse_args()
-    compare(args.cache, args.output, args.config)
+    compare(args.cache, args.output, yaml.safe_load(args.config.read_bytes()))
