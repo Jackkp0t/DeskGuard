@@ -192,7 +192,7 @@ def run(args):
         # Editing the downstream event rules must not invalidate perception.
         implementation = [Path(__file__), Path(__file__).with_name("smoke_models.py"),
                           *(ROOT / "src" / "deskguard" / name for name in
-                            ("types.py", "roi.py", "object_tracker.py", "temporal.py"))]
+                            ("types.py", "roi.py", "object_tracker.py", "temporal.py", "evaluator.py"))]
         tracker_options = OBJECT_TRACKER_CONFIG.copy()
         if args.deduplicate_objects:
             tracker_options["duplicate_filter"] = True

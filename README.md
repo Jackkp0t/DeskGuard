@@ -107,26 +107,31 @@ python scripts/run_events.py --cache outputs/p2/D05/5a909f1a62a95253 --output-di
 
 多候选总分为 `0.40 × space + 0.35 × time + 0.25 × motion`。无明显接近时 time 为空，仅一次观测时 motion 为空，缺失项按零贡献。最高分低于 0.50 或前两名分差 `score_margin` 小于 0.10 时拒判为 `UNKNOWN`。分数是启发式依据，不能解释为概率。两人都静坐时可能缺少足够的接近证据。
 
-## P5.7 候选配置
+## P5.7 跟踪与配对回放
 
-保留原版的默认运行入口。来自调试集的候选使用 YOLOE 全图、`zippered pouch` 和新增的可选重复框过滤。单段感知可直接检查叠框视频与缓存。
+默认配置沿用 P5。以下命令使用 P1 的 Python 环境和权重。单段视频可选用 YOLOE 全图、`zippered pouch`、去重、5 秒外观恢复与多帧类别融合。
 
 ```powershell
-python scripts/run_perception.py --video dataset/dev/D01.mp4 --camera desk_close --object-model yoloe --pencil-prompt "zippered pouch" --deduplicate-objects --track-off-table
+python scripts/run_perception.py --video dataset/dev/D01.mp4 --camera desk_close --object-model yoloe --pencil-prompt "zippered pouch" --deduplicate-objects --dormant-seconds 5 --class-fusion --track-off-table
 ```
 
-正式复测使用新目录，两个入口均传入候选提示词。用 `--save-candidates` 保存跟踪前的检测框，可以复用同一次推理生成关闭去重的对照缓存。两支配置都使用冻结的 P5 标注、事件阈值和计分规则。
+正式复测时只推理一次，保存跟踪前的检测框。之后两次回放共享原片、候选、人物轨迹和时间戳，分别评估仅去重和完整时序组合。[修复后事件报告](experiments/p57_review_events/README.md)
 
 ```powershell
-python scripts/cache_event_set.py --output outputs/p57/candidate_cache --pencil-prompt "zippered pouch" --deduplicate-objects --save-candidates
-python scripts/evaluate_event_set.py --manifest outputs/p57/candidate_cache/caches.txt --output outputs/p57/candidate_eval --pencil-prompt "zippered pouch"
+$run = "outputs/p57/" + (Get-Date -Format 'yyyyMMdd_HHmmss')
+python scripts/cache_event_set.py --output "$run/raw" --pencil-prompt "zippered pouch" --deduplicate-objects --dormant-seconds 5 --class-fusion --save-candidates
+python scripts/replay_candidates.py --manifest "$run/raw/caches.txt" --output "$run/dedup_cache" --deduplicate-objects
+python scripts/replay_candidates.py --manifest "$run/raw/caches.txt" --output "$run/fixed_cache" --deduplicate-objects --dormant-seconds 5 --class-fusion
+python scripts/evaluate_event_set.py --manifest "$run/dedup_cache/caches.txt" --output "$run/dedup_eval" --pencil-prompt "zippered pouch"
+python scripts/evaluate_event_set.py --manifest "$run/fixed_cache/caches.txt" --output "$run/fixed" --pencil-prompt "zippered pouch"
+python scripts/report_events.py --run "$run/fixed" --output "$run/report"
 ```
 
 `run_perception.py` 和 `cache_event_set.py` 可用 `--weights-dir` 指向已经过校验的权重目录。
 
-时序实验可通过 `--dormant-seconds 3` 或 `--dormant-seconds 5` 启用 HSV 外观恢复，通过 `--class-fusion` 启用书本与笔袋的多帧类别融合。两个参数可分别开启或组合。正式对照使用 `--save-candidates` 的原始检测缓存回放变体，继续沿用冻结标注、5 秒等待和原有计分规则。
+回放入口从仓库根目录运行，每次传入新输出目录。三个跟踪开关默认关闭，按本次命令重新选择。回放校验视频和两个 JSONL 的 SHA-256、帧数、帧号与时间戳。启用 `--dormant-seconds 3` 或 `--dormant-seconds 5` 时还会解码原片提取 HSV 特征，秒数从上次实际观测起算。启用 `--class-fusion` 后，书本与笔袋按最近 5 次观测投票。每种规则记录各自提醒时的类别。
 
-P5.7 在同一份 23 段正式视频上复测。两个新版配置的放置者规则均为 10 次正确提醒、9 次误报、3 次漏报，F1 为 62.50%。P5 第一版的公开事件 F1 为 64.00%。在冻结的 92 张检测图上，笔袋检出由 0/25 提升到 11/25。新版较多的事件误报集中在 S06。
+外观恢复与事件等待共用视频时间轴。放置者已确认离开后，遮挡期间继续跟踪其返回和再次离开。恢复同一物品时保留有效的离开时刻，到期时不可见则等到恢复可见再提醒。放置者返回会取消原倒计时。
 
 ## P5 实验复现
 

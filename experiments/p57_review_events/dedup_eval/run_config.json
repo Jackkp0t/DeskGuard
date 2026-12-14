@@ -1,0 +1,328 @@
+{
+  "freeze": {
+    "model": "yoloe",
+    "person": "yolo11s",
+    "track_off_table": true,
+    "crop": false,
+    "batch": 8,
+    "stride": 1,
+    "protocol": "p5_v1",
+    "files": {
+      "dataset\\annotations\\events.csv": "5d9e85afdaab60685e3835c61f49a32f217160f5043c45c584f8dc24fdb5b82c",
+      "dataset\\annotations\\object_refs.csv": "42aa1a279506dc7158457b98a4e88675430c49e5aa583b0d3130d950c1314be0",
+      "dataset\\annotations\\p5_v1\\events.csv": "f5ef130259f45a4b4ed5ed69302958e6dd7a79ff4c0928286afe83343b912ac2",
+      "dataset\\annotations\\p5_v1\\object_refs.csv": "f3545cb809c775b67e9a24b4bce88e9e7c045a0a44d452433d4db8afcfb20f48",
+      "dataset\\annotations\\p5_v1\\reviewed_frames.csv": "6831174d005586bc66b47231fdf4255581e490c89c626d984b3ad985bd672e6b",
+      "configs\\event_cameras.yaml": "3cea36f6277a7c39b0295dd0a3c4bf1bd04912140178e2c6654856d095e97e01",
+      "configs\\p5.yaml": "d33e347835ea892a6d4ed239894e694c8b2dfdbfa71e2fd0b94cd2ba930bee5c"
+    },
+    "videos": {
+      "S01_1": "ee9cb2d3f7213c18f724c984770286ca23d61b0163f627a0c5317faf7d551454",
+      "S01_2": "f2c20d028cfb088bd460434c70b6f99ffe2fc2c1646e23752d51ff3b14839dce",
+      "S01_3": "36c85191ab0e2a8cff6464cf000066235ee6fc30951bc8ed285cb15b5c22cb44",
+      "S02_1": "3a2bc2972e0fe57ef94c7a1797423284d75c75f7fab714ddebd9c6c37ebcd67f",
+      "S02_2": "d59281a5a2010c12dfb8d4759972c5ed5f7419b33b1fc18b2b4e477e4f7cd4af",
+      "S02_3": "6d86203d42c753bf6f739c0411e3617d7311fc406e33d7a217978d26dcacc68d",
+      "S03_1": "7b2dcb1efee8eaa9c771365b4cf1f5e8129a05d8e1e662f42b97fc2742f4f0b8",
+      "S03_2": "daf80d5c5c247f2873831e4ef5da15d40bf1bc7464a1e95650294d49cacc5a3b",
+      "S03_3": "c0a1c71a120704cc9b5b91610f39f8dd0f17bdf673afb8be0aa2df1eb9584360",
+      "S04_1": "92723a55406ba8e86447c3c13ad891c5da7570f2008580061ad76f2d1a839c18",
+      "S04_2": "a2c7a843f1edada083f153539b623b65cacd5eb9dde3ff3e220a18014a3f64b4",
+      "S04_3": "755cfba972392aa56c016a5c03f84f7b7736584ba9d653581d1c7696d67c4163",
+      "S05_1": "8e2c213b0c035314c8f9778e6fd6bde7e8792a90de639d44d8043b77aef73d86",
+      "S05_2": "91cb4e1f7c8022d6363a3ad2e37d63a4f233715cb2e4f63835cb5fc5d0803b6b",
+      "S05_3": "de1b11cdc61881ab6ad79c0bbb68af15f0a7bcc4aee97202ae64dba97897aba1",
+      "S06_1": "24824b0a7c5734dc534b1caa809f3b8e5fb764027358d961a54f9611132999c4",
+      "S06_2": "5d0546583efa8448993d65c91d7820ab788f8f4b6e86dd550fadae7b70f2765a",
+      "S06_3": "8ea4f357cfaba8cb568981975636b83b318ed2bcd0b3d186960763b245288c23",
+      "S07_1": "f7f9bd1f519d3a26d48ef85b12145ba69a8073ec629d51d0d466182b965a8f7e",
+      "S07_2": "421bdacce0231a635ed9cdbd9c21a3d8b0f53b58f38be19e619f00735271c473",
+      "S07_3": "f7f9bd1f519d3a26d48ef85b12145ba69a8073ec629d51d0d466182b965a8f7e",
+      "S08_1": "5dab6c8bf52cc3dd985ea3cca06a0fdb93d4931a453ab9fedfbd26275a1f9da8",
+      "S08_2": "3392a36d087501029845e346b48de614a0bb750ab613e3fc34544dd910ffff71",
+      "S08_3": "c179c0a20b2f9d2cdcebbae61d80c58698d9e1b851bba6bb450529cbf9b39695"
+    }
+  },
+  "python": "3.10.19",
+  "numpy_runtime": "2.2.5",
+  "package_versions": {
+    "torch": "2.5.1+cu121",
+    "ultralytics": "8.4.215",
+    "lap": "0.5.14",
+    "numpy": "2.1.2",
+    "clip": "1.0",
+    "opencv": "5.1.0"
+  },
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "text_prompts": [
+    "cup",
+    "book",
+    "mobile phone",
+    "zippered pouch"
+  ],
+  "object_tracker": {
+    "missing_grace_s": 2.0,
+    "min_iou": 0.12,
+    "max_center_distance": 0.035,
+    "duplicate_filter": true
+  },
+  "inference_sha256": {
+    "cache_event_set.py": "606563119b4ae71599f4cad1399f5bd541086ddb79ab6703511edbf19bc13ce5",
+    "run_perception.py": "a5c61135ebf18a254950e8d14d0cbdf7d7b84c2be9b3b3d4c0776c1bc26821e1",
+    "smoke_models.py": "96a9a05f9cfc187c21c92d432bdf4ddfbf8972051e0d44193418c9927b6de1fb",
+    "types.py": "613a45b1bac0e9294d5cc57b1a4c4236ba32068114cce86eed5a21d9a10f389f",
+    "roi.py": "61e74ce214a41dc35018d3749f1817eb2867f6351a1a6c929636d6061d31f190",
+    "object_tracker.py": "2566f10053d3960de6285eab4243f07a90e6bed41464ca7ee8fdbaa5c76d4261",
+    "temporal.py": "93fd4cae479a817c975890daef71d7b689321535b5233015a73fa95e2eb1aa27"
+  },
+  "replay_sha256": {
+    "replay_candidates.py": "a205bd841b323e62d687122f491408c8f4d6b1aa54a9d229514c5d3495cc5f67",
+    "run_events.py": "221a84bbca97271dacc1dc63972d1b6db3c77c8589b014084ecb13b12de393a7",
+    "object_tracker.py": "6982eecd9eddfbf54cd0c0c94aefd2d79325305fc984723a999d501266c64526",
+    "temporal.py": "93fd4cae479a817c975890daef71d7b689321535b5233015a73fa95e2eb1aa27",
+    "roi.py": "61e74ce214a41dc35018d3749f1817eb2867f6351a1a6c929636d6061d31f190",
+    "types.py": "613a45b1bac0e9294d5cc57b1a4c4236ba32068114cce86eed5a21d9a10f389f",
+    "evaluator.py": "895910d1b8210b28651ec797eecec2bb7eaf8a7919dcbeff0bf79dbe4685b9e7"
+  },
+  "replay_versions": {
+    "opencv": "5.1.0",
+    "numpy": "2.2.5"
+  },
+  "event_sha256": {
+    "compare_events.py": "c8c3757bd5f9d4c42317725643eb2d6f793b0e9fb13feaa63915bf75a5117aed",
+    "run_events.py": "221a84bbca97271dacc1dc63972d1b6db3c77c8589b014084ecb13b12de393a7",
+    "event_engine.py": "817a3799cc03dcc45eaeb259fa6e1bdf87dd985bfd73579732eda026a37801d6",
+    "baselines.py": "7d141b6bf41db70ffeac00c2a3692185546a75a97571eb0ae8607ace11591fc6",
+    "association.py": "ed9e7a6542fcc611d3791dfdf8a772cd493b15682c06f0db4ade3a3cec596c13",
+    "roi.py": "61e74ce214a41dc35018d3749f1817eb2867f6351a1a6c929636d6061d31f190",
+    "types.py": "613a45b1bac0e9294d5cc57b1a4c4236ba32068114cce86eed5a21d9a10f389f"
+  },
+  "cache_keys": {
+    "S01_1": "7ed0ddf3694e9885bf375e99e38193d23f270c9ee16d08eb549d6052bb71b1f3",
+    "S01_2": "d719d04a9e49a7bbaf19cddb35698f0980c26d2a71831dc0dd5ae3aac762a3ca",
+    "S01_3": "ce7ee7b24f32d3e39cfa2ce5a31d60d76eeec990073f46aaca9aa1190b1fa17e",
+    "S02_1": "3300c2d45371afdcea30838e9fa163ecd5874bb400f27731392e8ce62dcbaead",
+    "S02_2": "179ac660b9dc5cacab85ac6d044a9edeb1476da56c4f4e4bf6cf7741b222d5c8",
+    "S02_3": "35545fa1db7caccee076176494954fb61c54b92398ac82b571b9cc248a6d9b94",
+    "S03_1": "96ab470a0dec177aab21a7bcd893f4ef0a59efc205132df3dcc888bcda491b4b",
+    "S03_2": "c194ec6285e2e1cd22b48ffffe0ad83ee57d61ab333ec77f2a4cb9849a32dee0",
+    "S03_3": "7824a1d872fc14cba8f4cb62ed263581515e14aec7a2046b3629f952fccad0ea",
+    "S04_1": "1100d5a22f8ff4ec03367a5032d74cb4e8fa857e160b55b0fb85710e91447085",
+    "S04_2": "8d94e9f0e2d3333891ae5b06e2e6c4a0db2a6ff7e59caeb6aae3310dbab566d4",
+    "S04_3": "471712671e61fbbf82f1dd61048d946ddad6ec49b13e9c1c32a8368fbce23122",
+    "S05_1": "a1fa66cdb8dd8b3a8cda2291a506012f13ad4c4f1b53209bc31e2e4a60d64517",
+    "S05_2": "e1d5ea5d8412a5e422958d3c5cf30c0052bc59eb8de4b2e8fc45a92cc6761d56",
+    "S05_3": "31581a96d9e190b378202058aac3d35c6dbc53f6a2896b99390211d3d440795f",
+    "S06_1": "6475d3dc5fd84bf165e23669383c08b4cdd7ca157eaaadb89ae12abb15ce77e8",
+    "S06_2": "f79f718fe999ff122255bf739ab7253cb01c293a8e9fd81413d081da77a87d17",
+    "S06_3": "480c685a6655fc7df25916bb66435260ff6eb26098c589fc4d8db38a79a0e6dc",
+    "S07_1": "d06cbd47ca602105a2d7a784ad23fa7a533647dd3834b1d3eee2250e3fb9a5b8",
+    "S07_2": "a6054d52d88c1082ad1f555261bf5c7277bf563cf6e8ce04c32990f580bd9d51",
+    "S08_1": "219b2800b088fa8af58b4c73e3691476f3cb6d2632f175acaf67be7d66eeeef0",
+    "S08_2": "4401ff3a92ac989ef8e56c6ba955a6c9087f8696bfdd545b22049a312a6d7582",
+    "S08_3": "1fc9ee2b3a665b8b0423e8299e14bfff2d97d367ef85abca05f88ee9103ddc0c"
+  },
+  "parent_cache_keys": {
+    "S01_1": "861c122d01d089190ea970d90d830df2b8d69be916e3d503c0ad935db0a833fa",
+    "S01_2": "d730a0c560f984be1bd8448e17d3697b41fea30197681b1d1fadbef7fe25bdf4",
+    "S01_3": "7e52f650ccfc9d5375c60fc6f24f954ebf04dc7755a57094f20acbefa1be4186",
+    "S02_1": "9e6ed487869055f1880eebc0ea5c90c62d64b75db1b6db64b47630bf22ed9b12",
+    "S02_2": "7e56f58b0ff3e2e089a203bc3e7ea3e228c7bb5d640d9e26c8c024d5f6b35801",
+    "S02_3": "05062052ed8c0ff1dd6716e807efe01c8c266a56419f78cc44e2ccf617e9a6b6",
+    "S03_1": "a95e399f405e751af9206e27135666dceb32b760dd666ffef7c01e6ee83499ce",
+    "S03_2": "72fbccd4fbd665a891c575d20dcacbf94383c863d9b515b7b57e3db8dcfadcc5",
+    "S03_3": "9db25bae293fdce9d89182f61989c1cbfcddc120caed1ffee194bd1db817e964",
+    "S04_1": "872c08863a0d61adf24eed57ca23a258d1c48e4807360bf4b6e9ae4a33b77824",
+    "S04_2": "63f51a671011dbca665e1df14becb787b9a8f3c8d51da6f11b167ed14ffd3c48",
+    "S04_3": "571df8c4745ec570576de1ecdf5f0e0d21887b9748f8e92618b229316c1577cb",
+    "S05_1": "cc3f22a1c36e3ac8e451cd5cf4f8e51098ac03eebba8341fa1100a0ad2a8af55",
+    "S05_2": "9f5387388fbfb88b9288063d7c8b61e472a3263a75ece6f45143ea19610e272f",
+    "S05_3": "d1c8d5c256a369d3a9791d5297b6c3c4bcbc32b10fd91b901cd559de37c134e6",
+    "S06_1": "d81028ded877eee4302f51188275d768aedb01080deedbf89d0a089a7a67af61",
+    "S06_2": "b6121d37a70bd3f9e28f6b2686011d5e00b11c8c2b0e371749027aabca7bef52",
+    "S06_3": "f9e1faa8278f0f1ea64e317746085dcc977b4429f24aa35d4187e40878f04dcd",
+    "S07_1": "ffb4421f24a7063c37af1f4771edd59ca06cfdb9f67b508e8fad81e1d558beaa",
+    "S07_2": "b3d1e8235ee2abec98126a19a2aa79a700fcc596fffaf1052f394dddb29f83f7",
+    "S08_1": "7926c6c5d7f2c0a9b11e8fed8982ecfd8c4cb892c208bb0b824f41e88c84926c",
+    "S08_2": "93248477c4f3f642985ba4dfcff22b66931ccb3205e42b1b3566384832004ffb",
+    "S08_3": "8c63478710e9cfd7afbed17ca99202bdf62c0026476bb9374d431831b2423494"
+  },
+  "evaluator_sha256": "2e5737f055f0cfdf85186f818331ae090a109c4a8c971f55d8b6ac3766679217",
+  "manifest_sha256": "c97561d88f65ae05a2f168d89ff42dfbede18d96cbcd5f5316349b08b5dc7c7f",
+  "camera_profiles": {
+    "groups": {
+      "S01": "wide_a",
+      "S02": "wide_a",
+      "S03": "wide_a",
+      "S04": "wide_a",
+      "S05": "wide_a",
+      "S06": "wide_b",
+      "S07": "wide_b",
+      "S08": "wide_b"
+    },
+    "cameras": {
+      "wide_a": {
+        "reference": [
+          "S01_1",
+          0
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "table": [
+          [
+            0,
+            645
+          ],
+          [
+            90,
+            598
+          ],
+          [
+            1370,
+            573
+          ],
+          [
+            1467,
+            645
+          ],
+          [
+            0,
+            686
+          ]
+        ],
+        "activity": [
+          [
+            192,
+            230
+          ],
+          [
+            1100,
+            185
+          ],
+          [
+            1475,
+            230
+          ],
+          [
+            1520,
+            560
+          ],
+          [
+            1470,
+            720
+          ],
+          [
+            192,
+            740
+          ]
+        ],
+        "reflections": [
+          [
+            [
+              1560,
+              0
+            ],
+            [
+              1919,
+              0
+            ],
+            [
+              1919,
+              587
+            ],
+            [
+              1510,
+              425
+            ]
+          ]
+        ],
+        "crop_padding_px": 235
+      },
+      "wide_b": {
+        "reference": [
+          "S07_1",
+          0
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "table": [
+          [
+            25,
+            708
+          ],
+          [
+            194,
+            613
+          ],
+          [
+            1515,
+            601
+          ],
+          [
+            1651,
+            686
+          ]
+        ],
+        "activity": [
+          [
+            192,
+            230
+          ],
+          [
+            1210,
+            185
+          ],
+          [
+            1645,
+            230
+          ],
+          [
+            1690,
+            560
+          ],
+          [
+            1640,
+            720
+          ],
+          [
+            192,
+            740
+          ]
+        ],
+        "reflections": [
+          [
+            [
+              1705,
+              0
+            ],
+            [
+              1919,
+              0
+            ],
+            [
+              1919,
+              540
+            ],
+            [
+              1650,
+              420
+            ]
+          ]
+        ],
+        "crop_padding_px": 235
+      }
+    }
+  },
+  "borderline": [
+    [
+      "S05_1",
+      "O01",
+      1
+    ]
+  ],
+  "total_frames": 21080
+}

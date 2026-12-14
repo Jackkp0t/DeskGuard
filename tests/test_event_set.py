@@ -79,3 +79,8 @@ class EventSetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "canonical_names"):
             verify_metadata([metadata], frozen, dict(duplicates={}, detection=detection | {"yoloe": base_names}),
                             cameras)
+        # A batch cannot mix tracks from direct inference and a different replay implementation.
+        second = dict(metadata, video_id="E", source_sha256="another", replay_sha256={"tracker": "new"})
+        with self.assertRaisesRegex(ValueError, "replay_sha256"):
+            verify_metadata([metadata, second], dict(frozen, videos={"D": "sha", "E": "another"}),
+                            dict(duplicates={}, detection=detection), cameras)
